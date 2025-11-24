@@ -1,0 +1,152 @@
+// ANJALI    ROLL NO. 2401360019
+import java.io.*;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Scanner;
+
+class Contact {
+    String name;
+    String phoneNumber;
+    String email;
+
+    public Contact(String name, String phoneNumber, String email) {
+        this.name = name;
+        this.phoneNumber = phoneNumber;
+        this.email = email;
+    }
+
+    @Override
+    public String toString() {
+        return "Name: " + name + ", Phone: " + phoneNumber + ", Email: " + email;
+    }
+}
+
+// ContactManager Class
+class ContactManager {
+    HashMap<String, Contact> contacts = new HashMap<>();
+
+    public void addContact(String name, String phone, String email) {
+        contacts.put(name, new Contact(name, phone, email));
+        System.out.println("Contact added successfully.");
+    }
+
+    public void removeContact(String name) {
+        if (contacts.remove(name) != null) {
+            System.out.println("Contact removed successfully.");
+        } else {
+            System.out.println("Contact not found!");
+        }
+    }
+
+    public void searchContact(String name) {
+        if (contacts.containsKey(name)) {
+            System.out.println("Contact found: " + contacts.get(name));
+        } else {
+            System.out.println("Contact not found.");
+        }
+    }
+
+    public void displayAllContacts() {
+        if (contacts.isEmpty()) {
+            System.out.println("No contacts available.");
+        } else {
+            for (Map.Entry<String, Contact> entry : contacts.entrySet()) {
+                System.out.println(entry.getValue());
+            }
+        }
+    }
+
+    public void saveContactsToFile(String filename) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filename))) {
+            for (Contact contact : contacts.values()) {
+                writer.write(contact.name + "," + contact.phoneNumber + "," + contact.email);
+                writer.newLine();
+            }
+            System.out.println("Contacts saved to file successfully.");
+        } catch (IOException e) {
+            System.out.println("Error saving contacts to file.");
+        }
+    }
+
+    public void loadContactsFromFile(String filename) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(filename))) {
+            String line;
+            contacts.clear(); // remove previous contacts
+            while ((line = reader.readLine()) != null) {
+                String[] data = line.split(",");
+                if (data.length == 3) {
+                    contacts.put(data[0], new Contact(data[0], data[1], data[2]));
+                }
+            }
+            System.out.println("Contacts loaded from file successfully.");
+        } catch (IOException e) {
+            System.out.println("Error loading contacts from file.");
+        }
+    }
+}
+
+// Main Class
+public class ContactListApp {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        ContactManager manager = new ContactManager();
+        String filename = "contacts.txt";
+
+        while (true) {
+            System.out.println("\nWelcome to the Contact List Application!");
+            System.out.println("1. Add Contact");
+            System.out.println("2. Remove Contact");
+            System.out.println("3. Search Contact");
+            System.out.println("4. Display All Contacts");
+            System.out.println("5. Save to File");
+            System.out.println("6. Load from File");
+            System.out.println("7. Exit");
+            System.out.print("Enter your choice: ");
+            int choice = scanner.nextInt();
+            scanner.nextLine();
+
+            switch (choice) {
+                case 1:
+                    System.out.print("Enter contact name: ");
+                    String name = scanner.nextLine();
+                    System.out.print("Enter phone number: ");
+                    String phone = scanner.nextLine();
+                    System.out.print("Enter email: ");
+                    String email = scanner.nextLine();
+                    manager.addContact(name, phone, email);
+                    break;
+
+                case 2:
+                    System.out.print("Enter contact name to remove: ");
+                    String removeName = scanner.nextLine();
+                    manager.removeContact(removeName);
+                    break;
+
+                case 3:
+                    System.out.print("Enter contact name to search: ");
+                    String searchName = scanner.nextLine();
+                    manager.searchContact(searchName);
+                    break;
+
+                case 4:
+                    manager.displayAllContacts();
+                    break;
+
+                case 5:
+                    manager.saveContactsToFile(filename);
+                    break;
+
+                case 6:
+                    manager.loadContactsFromFile(filename);
+                    break;
+
+                case 7:
+                    System.out.println("Exiting application. Goodbye!");
+                    return;
+
+                default:
+                    System.out.println("Invalid choice. Try again.");
+            }
+        }
+    }
+}
